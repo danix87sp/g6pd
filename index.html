@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Farmaci e favismo</title>
+<meta name="description" content="Verifica se un farmaco è a rischio per il favismo (deficit di G6PD).">
+<meta name="theme-color" content="#274A9B">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Favismo">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="icon" type="image/png" href="/icon-192.png">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@500;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calmo, clinico, rassicurante; risposta immediata
+   IDEA: il foglietto illustrativo / etichetta di farmacia
+   PICTURE: la ricerca con il verdetto grande, colorato per livello di rischio
+   COLOUR and TYPE: blu #274A9B dominante, verde #609F49 per "non a rischio", rosso/ambra per i rischi; Figtree + Inter
+   LAYOUT: una colonna, ricerca in alto, risultati, poi elenco completo per categoria */
+:root{color-scheme:light dark;--bg:light-dark(#f7f8fb,#0f1424);--card:light-dark(#fff,#171e33);--ink:light-dark(#13182a,#e9ecf5);--mute:light-dark(#5a6278,#9aa3bb);--line:light-dark(#dfe3ec,#2a3350);--blue:light-dark(#274A9B,#7f9cf0);--green:light-dark(#3f7d2b,#8fcf74);--greenbg:light-dark(#eaf4e5,#1d2e1a);--red:light-dark(#b3261e,#ff8a80);--redbg:light-dark(#fdecea,#3a1b1b);--org:light-dark(#b3541e,#ffab70);--orgbg:light-dark(#fdf0e6,#3a2618);--amb:light-dark(#8a6200,#f2c94c);--ambbg:light-dark(#fdf6dd,#352d14);--sky:light-dark(#274A9B,#9db4ff);--skybg:light-dark(#e9eef9,#1b2440)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Figtree,Inter,sans-serif;line-height:1.1;margin:0;text-wrap:balance}
+.wrap{max-width:760px;margin:0 auto;padding:0 max(4vw,16px)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{background:#274A9B;color:#fff;padding:28px 0 76px}
+.top h1{font-size:clamp(30px,6vw,44px);font-weight:800}
+.top p{margin:8px 0 0;opacity:.85;max-width:60ch}
+.cross{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:8px;background:#609F49;margin-right:10px;vertical-align:-4px}
+.search{margin-top:-48px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;box-shadow:0 10px 30px rgba(20,30,70,.12)}
+.search label{font-weight:600;font-size:14px;color:var(--mute)}
+.field{display:flex;gap:8px;margin-top:6px}
+.field input{flex:1;font:inherit;font-size:18px;padding:12px 14px;border:2px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);min-height:52px}
+.field input:focus{outline:none;border-color:var(--blue)}
+.field button{font:inherit;font-weight:600;border:0;border-radius:12px;padding:0 16px;background:var(--line);color:var(--ink);min-height:52px;cursor:pointer}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.chips button{font:inherit;font-size:14px;border:1px solid var(--line);background:transparent;color:var(--blue);border-radius:99px;padding:6px 12px;min-height:36px;cursor:pointer}
+.chips button:focus-visible,.field button:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+</style>
+<header class="top"><div class="wrap">
+<h1><span class="cross" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 18 18"><path d="M7 1h4v6h6v4h-6v6H7v-6H1V7h6z" fill="#fff"/></svg></span>Farmaci e favismo</h1>
+<p>Cerca un farmaco per nome commerciale o principio attivo e scopri se compare negli elenchi dei farmaci a rischio per il deficit di G6PD.</p>
+</div></header>
+
+<main class="wrap">
+<section class="search">
+<label for="q">Nome del farmaco</label>
+<div class="field"><input id="q" type="search" placeholder="es. Brufen, Tachipirina, ciprofloxacina" autocomplete="off" autofocus><button id="clr" type="button">Cancella</button></div>
+<div class="chips" id="chips"></div>
+</section>
+
+<style>
+#res{margin:18px 0 8px;display:grid;gap:12px}
+.r{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;border-left:8px solid var(--c)}
+.r h3{font-size:22px}
+.r .sub{color:var(--mute);font-size:14px;margin-top:2px}
+.badge{display:inline-block;margin-top:10px;padding:6px 12px;border-radius:8px;background:var(--b);color:var(--c);font-weight:700;font-family:Figtree,sans-serif;font-size:17px}
+.r .d{margin:8px 0 0;font-size:15px}
+.r ul{margin:10px 0 0;padding:0;list-style:none;display:grid;gap:6px}
+.r li{display:flex;gap:8px;align-items:baseline;font-size:15px}
+.dot{flex:none;width:10px;height:10px;border-radius:50%;background:var(--c)}
+.empty{color:var(--mute);padding:8px 2px}
+.k-A,.k-I{--c:var(--red);--b:var(--redbg)}.k-B{--c:var(--org);--b:var(--orgbg)}.k-C,.k-D{--c:var(--amb);--b:var(--ambbg)}.k-E{--c:var(--sky);--b:var(--skybg)}.k-N{--c:var(--green);--b:var(--greenbg)}
+</style>
+<section id="res" aria-live="polite"></section>
+
+<style>
+.alert{background:var(--redbg);border-radius:14px;padding:16px;margin:22px 0}
+.alert h2{font-size:19px;color:var(--red)}
+.alert p{margin:6px 0 0;font-size:15px}
+.list{margin:28px 0}
+.list>h2{font-size:24px;margin-bottom:12px}
+details{background:var(--card);border:1px solid var(--line);border-radius:12px;margin-bottom:8px;border-left:6px solid var(--c)}
+summary{cursor:pointer;padding:12px 14px;font-weight:600;min-height:44px;list-style-position:inside}
+summary small{color:var(--mute);font-weight:400}
+details .items{padding:0 14px 14px;display:flex;flex-wrap:wrap;gap:6px}
+details .items span{font-size:14px;background:var(--b);color:var(--ink);padding:4px 10px;border-radius:99px}
+footer{color:var(--mute);font-size:13px;padding:8px 0 40px}
+footer a{color:var(--blue)}
+</style>
+<section class="alert">
+<h2>Quando andare subito dal medico</h2>
+<p>Urine scure (color tè o Coca‑Cola), occhi o pelle gialli, stanchezza improvvisa, fiato corto o pallore nei giorni successivi all'assunzione di un farmaco o alle fave. Anche le infezioni possono scatenare una crisi.</p>
+</section>
+
+<section class="list">
+<h2>Elenco completo per categoria</h2>
+<div id="cats"></div>
+</section>
+
+<footer>
+<p>Fonti: guida "Farmaci e carenza di G6PD", Azienda Ospedaliero‑Universitaria di Cagliari, basata sull'elenco AIFA/ISS (<a href="https://web.unica.it/static/resources/cms/documents/FarmaciecarenzadiG6PD.pdf">PDF</a>); per le voci "fonti internazionali", linee guida OMS e CPIC sul deficit di G6PD. Un farmaco assente dagli elenchi non è segnalato come a rischio, ma questa app non sostituisce il medico o il farmacista: in caso di dubbio chiedi a loro e leggi sempre il foglietto illustrativo.</p>
+</footer>
+</main>
+
+<script>
+{
+const CAT={
+A:['Controindicato','Da non assumere.'],
+I:['Da evitare','Ad alto rischio di emolisi secondo le fonti internazionali (OMS, CPIC).'],
+B:['Sconsigliato','Sono stati osservati casi di emolisi acuta. Solo in situazioni particolari e su decisione del medico.'],
+C:['Sconsigliato','Appartiene a una classe di farmaci a rischio o ha un rischio potenziale di emolisi. Solo su decisione del medico.'],
+D:['Ok a dosi normali','Sconsigliato a dosi elevate: non superare la dose giornaliera raccomandata.'],
+E:['Utilizzabile','Rivalutato: dai dati disponibili non è emerso un rischio di emolisi.'],
+N:['Non negli elenchi','Non compare tra i farmaci a rischio per il favismo.']};
+const ORD=['A','I','B','C','D','E','N'];
+const S={
+'acido nalidissico':'A','nitrofurantoina':'A','metamizolo sodico':'A','rasburicase':'A','sulfadiazina (via orale)':'A','sulfametossazolo':'A','sulfasalazina':'A','trimetoprim':'A',
+'ciprofloxacina (via orale o iniettabile)':'B','clorochina':'B','dimercaprolo':'B','fitomenadione (vitamina K1)':'B','glibenclamide':'B','levofloxacina':'B','norfloxacina (via orale)':'B','spiramicina':'B','sulfadiazina (uso locale)':'B',
+'acido pipemidico':'C','chinina':'C','enoxacina':'C','gliclazide':'C','glimepiride':'C','glipizide':'C','idrossiclorochina':'C','lomefloxacina':'C','moxifloxacina':'C','ofloxacina (via orale o iniettabile)':'C','pefloxacina':'C','prilocaina':'C','sulfacetamide':'C',
+'acido acetilsalicilico':'D','acido ascorbico (vitamina C)':'D','paracetamolo':'D',
+'blu di metilene (uso topico)':'E','bupivacaina':'E','chinidina':'E','ciprofloxacina (collirio, gocce auricolari)':'E','cloramfenicolo (collirio)':'E','colchicina':'E','dietilamina':'E','diidrochinidina':'E','dimenidrinato':'E','doxorubicina':'E','fenazone (gocce auricolari)':'E','fenilbutazone':'E','fenitoina':'E','glicole propilenico':'E','isoniazide':'E','levodopa':'E','meflochina':'E','monossido di azoto':'E','nitroprussiato':'E','norfloxacina (collirio)':'E','ofloxacina (collirio, gocce auricolari)':'E','pirimetamina':'E','proguanile':'E','streptomicina':'E','tiamfenicolo':'E','triesifenidile':'E',
+'primachina':'I','tafenochina':'I','dapsone':'I','blu di metilene (endovena)':'I','pegloticasi':'I',
+'ibuprofene':'N','amoxicillina':'N','acido clavulanico':'N','betametasone':'N','diazepam':'N','delorazepam':'N','bromazepam':'N','alprazolam':'N','lorazepam':'N','ketoprofene':'N','diclofenac':'N','nimesulide':'N','claritromicina':'N','azitromicina':'N','fosfomicina':'N','ceftriaxone':'N','cefixima':'N','prednisone':'N','desametasone':'N','ketorolac':'N','dexketoprofene':'N','codeina':'N','tramadolo':'N','lidocaina':'N','atovaquone':'N','carbidopa':'N','benserazide':'N','omeprazolo':'N','pantoprazolo':'N','cetirizina':'N','loratadina':'N','enoxaparina':'N','eparina':'N','nadroparina':'N','dalteparina':'N'};
+const B={
+'Brufen':['ibuprofene'],'Moment':['ibuprofene'],'Momentact':['ibuprofene'],'Nurofen':['ibuprofene'],'Spidifen':['ibuprofene'],'Arfen':['ibuprofene'],
+'Augmentin':['amoxicillina','acido clavulanico'],'Clavulin':['amoxicillina','acido clavulanico'],'Zimox':['amoxicillina'],'Velamox':['amoxicillina'],
+'Bentelan':['betametasone'],'Celestone':['betametasone'],'Deltacortene':['prednisone'],'Decadron':['desametasone'],'Soldesam':['desametasone'],
+'Valium':['diazepam'],'Ansiolin':['diazepam'],'EN':['delorazepam'],'Lexotan':['bromazepam'],'Xanax':['alprazolam'],'Tavor':['lorazepam'],
+'Oki':['ketoprofene'],'Orudis':['ketoprofene'],'Fastum':['ketoprofene'],'Voltaren':['diclofenac'],'Dicloreum':['diclofenac'],'Aulin':['nimesulide'],'Toradol':['ketorolac'],'Enantyum':['dexketoprofene'],'Contramal':['tramadolo'],
+'Klacid':['claritromicina'],'Zitromax':['azitromicina'],'Monuril':['fosfomicina'],'Rocefin':['ceftriaxone'],'Cefixoral':['cefixima'],'Suprax':['cefixima'],
+'Tachipirina':['paracetamolo'],'Efferalgan':['paracetamolo'],'Tachidol':['paracetamolo','codeina'],'Coefferalgan':['paracetamolo','codeina'],
+'Aspirina':['acido acetilsalicilico'],'Cardioaspirin':['acido acetilsalicilico'],'Ascriptin':['acido acetilsalicilico'],'Vivin C':['acido acetilsalicilico','acido ascorbico (vitamina C)'],'Cebion':['acido ascorbico (vitamina C)'],'Redoxon':['acido ascorbico (vitamina C)'],
+'Novalgin':['metamizolo sodico'],'Bactrim':['sulfametossazolo','trimetoprim'],
+'Ciproxin':['ciprofloxacina (via orale o iniettabile)'],'Levoxacin':['levofloxacina'],'Tavanic':['levofloxacina'],'Noroxin':['norfloxacina (via orale)'],'Avalox':['moxifloxacina'],'Oflocin':['ofloxacina (via orale o iniettabile)'],
+'Macrodantin':['nitrofurantoina'],'Furadantin':['nitrofurantoina'],'Salazopyrin':['sulfasalazina'],'Plaquenil':['idrossiclorochina'],'Rovamicina':['spiramicina'],'Konakion':['fitomenadione (vitamina K1)'],
+'Daonil':['glibenclamide'],'Euglucon':['glibenclamide'],'Diamicron':['gliclazide'],'Amaryl':['glimepiride'],'Minidiab':['glipizide'],
+'EMLA':['lidocaina','prilocaina'],'Citanest':['prilocaina'],'Otalgan':['fenazone (gocce auricolari)'],'Xamamina':['dimenidrinato'],'Dintoina':['fenitoina'],
+'Lariam':['meflochina'],'Malarone':['atovaquone','proguanile'],'Fasturtec':['rasburicase'],'Daraprim':['pirimetamina'],'Sinemet':['levodopa','carbidopa'],'Madopar':['levodopa','benserazide'],'Artane':['triesifenidile'],'Marcaina':['bupivacaina'],'Clexane':['enoxaparina'],'Inhixa':['enoxaparina'],'Calciparina':['eparina'],'Fraxiparina':['nadroparina'],'Seleparina':['nadroparina'],'Fragmin':['dalteparina']};
+const norm=t=>t.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9 ]/g,' ').replace(/\s+/g,' ').trim();
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const worst=subs=>subs.map(s=>S[s]).sort((a,b)=>ORD.indexOf(a)-ORD.indexOf(b))[0];
+const cap=t=>t.charAt(0).toUpperCase()+t.slice(1);
+const q=document.getElementById('q'),res=document.getElementById('res');
+function card(title,sub,subs){
+  const k=worst(subs),[lab,desc]=CAT[k];
+  const many=subs.length>1;
+  return `<article class="r k-${k}"><h3>${esc(title)}</h3>${sub?`<div class="sub">${esc(sub)}</div>`:''}<span class="badge">${esc(lab)}</span><p class="d">${esc(desc)}</p>${many?`<ul>${subs.map(s=>`<li class="k-${S[s]}"><span class="dot"></span><span><b>${esc(cap(s))}</b>: ${esc(CAT[S[s]][0].toLowerCase())}</span></li>`).join('')}</ul>`:''}</article>`;
+}
+function run(){
+  const t=norm(q.value);
+  if(t.length<2){res.innerHTML='';try{localStorage.removeItem('fav-q')}catch(e){}return}
+  try{localStorage.setItem('fav-q',q.value)}catch(e){}
+  const out=[];
+  for(const [b,subs] of Object.entries(B)){const n=norm(b);if(n.startsWith(t)||(t.length>2&&n.includes(t)))out.push([n===t?0:1,card(b,'Principio attivo: '+subs.join(' + '),subs)])}
+  for(const s of Object.keys(S)){const n=norm(s);if(n.includes(t)){const brands=Object.keys(B).filter(b=>B[b].includes(s));out.push([n.startsWith(t)?0:2,card(cap(s),brands.length?'Si trova in: '+brands.join(', '):'Principio attivo',[s])])}}
+  out.sort((a,b)=>a[0]-b[0]);
+  res.innerHTML=out.length?out.slice(0,8).map(o=>o[1]).join(''):`<p class="empty">“${esc(q.value)}” non è in questa app. Non significa che sia sicuro o che sia a rischio: cerca il principio attivo (lo trovi sulla scatola) oppure controlla il foglietto illustrativo alla voce “carenza di G6PD” e chiedi al farmacista.</p>`;
+}
+q.addEventListener('input',run);
+document.getElementById('clr').addEventListener('click',()=>{q.value='';run();q.focus()});
+document.getElementById('chips').innerHTML=['Brufen','Augmentin','Tachipirina','Aspirina','Novalgin','Bactrim','Ciproxin'].map(c=>`<button type="button">${c}</button>`).join('');
+document.getElementById('chips').addEventListener('click',e=>{if(e.target.tagName==='BUTTON'){q.value=e.target.textContent;run()}});
+document.getElementById('cats').innerHTML=ORD.map(k=>{const subs=Object.keys(S).filter(s=>S[s]===k).sort();const name=k==='N'?'Non negli elenchi (farmaci comuni)':CAT[k][0]+({B:' — casi di emolisi',C:' — classe a rischio',I:' — fonti internazionali'}[k]||'');return `<details class="k-${k}"><summary>${esc(name)} <small>(${subs.length})</small></summary><div class="items">${subs.map(s=>`<span>${esc(cap(s))}</span>`).join('')}</div></details>`}).join('');
+try{const v=localStorage.getItem('fav-q');if(v){q.value=v;run()}}catch(e){}
+if('serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js').catch(()=>{});
+}
+</script>
+</body>
+</html>
