@@ -70,7 +70,7 @@ h1,h2,h3{font-family:Figtree,Inter,sans-serif;line-height:1.1;margin:0;text-wrap
 .r li{display:flex;gap:8px;align-items:baseline;font-size:15px}
 .dot{flex:none;width:10px;height:10px;border-radius:50%;background:var(--c)}
 .empty{color:var(--mute);padding:8px 2px}
-.k-A,.k-I{--c:var(--red);--b:var(--redbg)}.k-B{--c:var(--org);--b:var(--orgbg)}.k-C,.k-D{--c:var(--amb);--b:var(--ambbg)}.k-E{--c:var(--sky);--b:var(--skybg)}.k-N{--c:var(--green);--b:var(--greenbg)}
+.k-A,.k-I,.k-F{--c:var(--red);--b:var(--redbg)}.k-B{--c:var(--org);--b:var(--orgbg)}.k-C,.k-D{--c:var(--amb);--b:var(--ambbg)}.k-E{--c:var(--sky);--b:var(--skybg)}.k-N{--c:var(--green);--b:var(--greenbg)}
 </style>
 <section id="res" aria-live="polite"></section>
 
@@ -99,7 +99,7 @@ footer a{color:var(--blue)}
 </section>
 
 <footer>
-<p>Fonti: guida "Farmaci e carenza di G6PD", Azienda Ospedaliero‑Universitaria di Cagliari, basata sull'elenco AIFA/ISS (<a href="https://web.unica.it/static/resources/cms/documents/FarmaciecarenzadiG6PD.pdf">PDF</a>); per le voci "fonti internazionali", linee guida OMS e CPIC sul deficit di G6PD. Un farmaco assente dagli elenchi non è segnalato come a rischio, ma questa app non sostituisce il medico o il farmacista: in caso di dubbio chiedi a loro e leggi sempre il foglietto illustrativo.</p>
+<p>Fonti: <a href="https://www.aifa.gov.it/documents/20142/241044/elenco_dei_farmaci_G6PD.pdf">elenco AIFA dei principi attivi da evitare</a> (basato su Afssaps 2008 e Rapporto ISTISAN 99/19); guida "Farmaci e carenza di G6PD", Azienda Ospedaliero‑Universitaria di Cagliari (<a href="https://web.unica.it/static/resources/cms/documents/FarmaciecarenzadiG6PD.pdf">PDF</a>), da cui vengono le categorie di rischio; linee guida OMS e CPIC per tafenochina e pegloticasi. Un farmaco assente dagli elenchi non è segnalato come a rischio, ma questa app non sostituisce il medico o il farmacista: in caso di dubbio chiedi a loro e leggi sempre il foglietto illustrativo.</p>
 </footer>
 </main>
 
@@ -107,21 +107,24 @@ footer a{color:var(--blue)}
 {
 const CAT={
 A:['Controindicato','Da non assumere.'],
-I:['Da evitare','Ad alto rischio di emolisi secondo le fonti internazionali (OMS, CPIC).'],
+I:['Da evitare','Ad alto rischio di emolisi (elenco AIFA e linee guida internazionali OMS/CPIC).'],
+F:['Da evitare','Compare nell\'elenco AIFA dei principi attivi da evitare. Non ha una scheda dettagliata nella guida: chiedi al medico prima di usarlo.'],
 B:['Sconsigliato','Sono stati osservati casi di emolisi acuta. Solo in situazioni particolari e su decisione del medico.'],
 C:['Sconsigliato','Appartiene a una classe di farmaci a rischio o ha un rischio potenziale di emolisi. Solo su decisione del medico.'],
 D:['Ok a dosi normali','Sconsigliato a dosi elevate: non superare la dose giornaliera raccomandata.'],
-E:['Utilizzabile','Rivalutato: dai dati disponibili non è emerso un rischio di emolisi.'],
+E:['Possibile uso','Rivalutato dall\'agenzia francese: non è emerso un rischio di emolisi. Compare però ancora nell\'elenco AIFA: usalo solo se prescritto, informando il medico del favismo.'],
 N:['Non negli elenchi','Non compare tra i farmaci a rischio per il favismo.']};
-const ORD=['A','I','B','C','D','E','N'];
+const NOTE={'paracetamolo':'Adulti: al massimo 1 g per volta, fino a 4 volte al giorno. Attenzione ai prodotti combinati che lo contengono.','acido ascorbico (vitamina C)':'Non superare 1 g al giorno. Evita gli integratori di vitamina C.','acido acetilsalicilico':'Rispetta la dose massima del foglietto. Attenzione ai prodotti combinati.','prilocaina':'Rischio di metaemoglobinemia, soprattutto nei lattanti sotto i 3 mesi.','fitomenadione (vitamina K1)':'Segnalati casi rarissimi di emolisi.','naftalina':'Non è un farmaco: si trova nelle palline antitarme.','fave di S. Ignazio':'Non è un farmaco: si trova in alcuni rimedi naturali.'};
+const ORD=['A','I','F','B','C','D','E','N'];
 const S={
 'acido nalidissico':'A','nitrofurantoina':'A','metamizolo sodico':'A','rasburicase':'A','sulfadiazina (via orale)':'A','sulfametossazolo':'A','sulfasalazina':'A','trimetoprim':'A',
 'ciprofloxacina (via orale o iniettabile)':'B','clorochina':'B','dimercaprolo':'B','fitomenadione (vitamina K1)':'B','glibenclamide':'B','levofloxacina':'B','norfloxacina (via orale)':'B','spiramicina':'B','sulfadiazina (uso locale)':'B',
 'acido pipemidico':'C','chinina':'C','enoxacina':'C','gliclazide':'C','glimepiride':'C','glipizide':'C','idrossiclorochina':'C','lomefloxacina':'C','moxifloxacina':'C','ofloxacina (via orale o iniettabile)':'C','pefloxacina':'C','prilocaina':'C','sulfacetamide':'C',
 'acido acetilsalicilico':'D','acido ascorbico (vitamina C)':'D','paracetamolo':'D',
 'blu di metilene (uso topico)':'E','bupivacaina':'E','chinidina':'E','ciprofloxacina (collirio, gocce auricolari)':'E','cloramfenicolo (collirio)':'E','colchicina':'E','dietilamina':'E','diidrochinidina':'E','dimenidrinato':'E','doxorubicina':'E','fenazone (gocce auricolari)':'E','fenilbutazone':'E','fenitoina':'E','glicole propilenico':'E','isoniazide':'E','levodopa':'E','meflochina':'E','monossido di azoto':'E','nitroprussiato':'E','norfloxacina (collirio)':'E','ofloxacina (collirio, gocce auricolari)':'E','pirimetamina':'E','proguanile':'E','streptomicina':'E','tiamfenicolo':'E','triesifenidile':'E',
+'mesalazina':'F','nitroglicerina':'F','probenecid':'F','cloramfenicolo (via orale o iniettabile)':'F','menadione (vitamina K2, K3, K4)':'F','acetanilide':'F','acetilfenilidrazina':'F','arsina':'F','benorilato':'F','calcio carbossilato':'F','carbutamide':'F','blu di toluidina (cloruro di tolonio)':'F','fave di S. Ignazio':'F','fenacetina':'F','fenazopiridina':'F','fenilidrazina':'F','flumechina':'F','furazolidone':'F','glibornuride':'F','glucosolfone':'F','mepacrina':'F','morfolina':'F','naftalina':'F','2-naftolo':'F','niridazolo':'F','nitrito di isobutile':'F','nitrofurazone':'F','pamachina':'F','pentachina':'F','stibofen':'F','succimer':'F','sulfadimidina':'F','sulfadoxina':'F','sulfafurazolo':'F','sulfaguanidina':'F','sulfametizolo':'F','sulfanilamide':'F','sulfapiridina':'F','sulfoxone':'F','tiazosolfone':'F','trinitrotoluene':'F',
 'primachina':'I','tafenochina':'I','dapsone':'I','blu di metilene (endovena)':'I','pegloticasi':'I',
-'ibuprofene':'N','amoxicillina':'N','acido clavulanico':'N','betametasone':'N','diazepam':'N','delorazepam':'N','bromazepam':'N','alprazolam':'N','lorazepam':'N','ketoprofene':'N','diclofenac':'N','nimesulide':'N','claritromicina':'N','azitromicina':'N','fosfomicina':'N','ceftriaxone':'N','cefixima':'N','prednisone':'N','desametasone':'N','ketorolac':'N','dexketoprofene':'N','codeina':'N','tramadolo':'N','lidocaina':'N','atovaquone':'N','carbidopa':'N','benserazide':'N','omeprazolo':'N','pantoprazolo':'N','cetirizina':'N','loratadina':'N','enoxaparina':'N','eparina':'N','nadroparina':'N','dalteparina':'N'};
+'ibuprofene':'N','amoxicillina':'N','acido clavulanico':'N','betametasone':'N','diazepam':'N','delorazepam':'N','bromazepam':'N','alprazolam':'N','lorazepam':'N','ketoprofene':'N','diclofenac':'N','nimesulide':'N','claritromicina':'N','azitromicina':'N','fosfomicina':'N','ceftriaxone':'N','cefixima':'N','prednisone':'N','desametasone':'N','ketorolac':'N','dexketoprofene':'N','codeina':'N','tramadolo':'N','lidocaina':'N','atovaquone':'N','carbidopa':'N','benserazide':'N','omeprazolo':'N','pantoprazolo':'N','cetirizina':'N','loratadina':'N','enoxaparina':'N','scopolamina butilbromuro':'N','caffeina':'N','acido ialuronico':'N','acetilcisteina':'N','eparina':'N','nadroparina':'N','dalteparina':'N'};
 const B={
 'Brufen':['ibuprofene'],'Moment':['ibuprofene'],'Momentact':['ibuprofene'],'Nurofen':['ibuprofene'],'Spidifen':['ibuprofene'],'Arfen':['ibuprofene'],
 'Augmentin':['amoxicillina','acido clavulanico'],'Clavulin':['amoxicillina','acido clavulanico'],'Zimox':['amoxicillina'],'Velamox':['amoxicillina'],
@@ -136,7 +139,7 @@ const B={
 'Macrodantin':['nitrofurantoina'],'Furadantin':['nitrofurantoina'],'Salazopyrin':['sulfasalazina'],'Plaquenil':['idrossiclorochina'],'Rovamicina':['spiramicina'],'Konakion':['fitomenadione (vitamina K1)'],
 'Daonil':['glibenclamide'],'Euglucon':['glibenclamide'],'Diamicron':['gliclazide'],'Amaryl':['glimepiride'],'Minidiab':['glipizide'],
 'EMLA':['lidocaina','prilocaina'],'Citanest':['prilocaina'],'Otalgan':['fenazone (gocce auricolari)'],'Xamamina':['dimenidrinato'],'Dintoina':['fenitoina'],
-'Lariam':['meflochina'],'Malarone':['atovaquone','proguanile'],'Fasturtec':['rasburicase'],'Daraprim':['pirimetamina'],'Sinemet':['levodopa','carbidopa'],'Madopar':['levodopa','benserazide'],'Artane':['triesifenidile'],'Marcaina':['bupivacaina'],'Clexane':['enoxaparina'],'Inhixa':['enoxaparina'],'Calciparina':['eparina'],'Fraxiparina':['nadroparina'],'Seleparina':['nadroparina'],'Fragmin':['dalteparina']};
+'Lariam':['meflochina'],'Malarone':['atovaquone','proguanile'],'Daraprim':['pirimetamina'],'Sinemet':['levodopa','carbidopa'],'Madopar':['levodopa','benserazide'],'Artane':['triesifenidile'],'Marcaina':['bupivacaina'],'Clexane':['enoxaparina'],'Novalgina':['metamizolo sodico'],'Eusaprim':['sulfametossazolo','trimetoprim'],'Chemitrim':['sulfametossazolo','trimetoprim'],'Asacol':['mesalazina'],'Pentasa':['mesalazina'],'Claversal':['mesalazina'],'Trinitrina':['nitroglicerina'],'Nitroderm':['nitroglicerina'],'Venitrin':['nitroglicerina'],'Sofargen':['sulfadiazina (uso locale)'],'Connettivina Plus':['acido ialuronico','sulfadiazina (uso locale)'],'Altergen':['sulfadiazina (uso locale)'],'Iruxol':['cloramfenicolo (collirio)'],'Chemicetina':['cloramfenicolo (via orale o iniettabile)'],'Voltaren Emulgel':['diclofenac','dietilamina'],'Oftaquix':['levofloxacina'],'Flobacin':['ofloxacina (via orale o iniettabile)'],'Exocin':['ofloxacina (collirio, gocce auricolari)'],'Oftacilox':['ciprofloxacina (collirio, gocce auricolari)'],'Solosa':['glimepiride'],'Glibomet':['glibenclamide'],'Gliconorm':['glibenclamide'],'Suguan M':['glibenclamide'],'Oraqix':['lidocaina','prilocaina'],'Travelgum':['dimenidrinato'],'Valontan':['dimenidrinato'],'Kadol':['fenilbutazone'],'Neomercurocromo':['glicole propilenico'],'Fluimucil antibiotico':['tiamfenicolo','acetilcisteina'],'Paludrine':['proguanile'],'Alka-Seltzer':['acido acetilsalicilico'],'Aspirina C':['acido acetilsalicilico','acido ascorbico (vitamina C)'],'Aspro':['acido acetilsalicilico'],'Neocibalgina':['acido acetilsalicilico','paracetamolo'],'Tachiflu':['paracetamolo','acido ascorbico (vitamina C)'],'Tachifludec':['paracetamolo','acido ascorbico (vitamina C)'],'Buscopan Compositum':['scopolamina butilbromuro','paracetamolo'],'Saridon':['paracetamolo','caffeina'],'Panadol':['paracetamolo'],'Perfalgan':['paracetamolo'],'Fasturtec':['rasburicase'],'Inhixa':['enoxaparina'],'Calciparina':['eparina'],'Fraxiparina':['nadroparina'],'Seleparina':['nadroparina'],'Fragmin':['dalteparina']};
 const norm=t=>t.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9 ]/g,' ').replace(/\s+/g,' ').trim();
 const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const worst=subs=>subs.map(s=>S[s]).sort((a,b)=>ORD.indexOf(a)-ORD.indexOf(b))[0];
@@ -145,7 +148,8 @@ const q=document.getElementById('q'),res=document.getElementById('res');
 function card(title,sub,subs){
   const k=worst(subs),[lab,desc]=CAT[k];
   const many=subs.length>1;
-  return `<article class="r k-${k}"><h3>${esc(title)}</h3>${sub?`<div class="sub">${esc(sub)}</div>`:''}<span class="badge">${esc(lab)}</span><p class="d">${esc(desc)}</p>${many?`<ul>${subs.map(s=>`<li class="k-${S[s]}"><span class="dot"></span><span><b>${esc(cap(s))}</b>: ${esc(CAT[S[s]][0].toLowerCase())}</span></li>`).join('')}</ul>`:''}</article>`;
+  const notes=subs.filter(s=>NOTE[s]).map(s=>`<p class="d"><b>${esc(cap(s))}:</b> ${esc(NOTE[s])}</p>`).join('');
+  return `<article class="r k-${k}"><h3>${esc(title)}</h3>${sub?`<div class="sub">${esc(sub)}</div>`:''}<span class="badge">${esc(lab)}</span><p class="d">${esc(desc)}</p>${notes}${many?`<ul>${subs.map(s=>`<li class="k-${S[s]}"><span class="dot"></span><span><b>${esc(cap(s))}</b>: ${esc(CAT[S[s]][0].toLowerCase())}</span></li>`).join('')}</ul>`:''}</article>`;
 }
 function run(){
   const t=norm(q.value);
@@ -161,7 +165,7 @@ q.addEventListener('input',run);
 document.getElementById('clr').addEventListener('click',()=>{q.value='';run();q.focus()});
 document.getElementById('chips').innerHTML=['Brufen','Augmentin','Tachipirina','Aspirina','Novalgin','Bactrim','Ciproxin'].map(c=>`<button type="button">${c}</button>`).join('');
 document.getElementById('chips').addEventListener('click',e=>{if(e.target.tagName==='BUTTON'){q.value=e.target.textContent;run()}});
-document.getElementById('cats').innerHTML=ORD.map(k=>{const subs=Object.keys(S).filter(s=>S[s]===k).sort();const name=k==='N'?'Non negli elenchi (farmaci comuni)':CAT[k][0]+({B:' — casi di emolisi',C:' — classe a rischio',I:' — fonti internazionali'}[k]||'');return `<details class="k-${k}"><summary>${esc(name)} <small>(${subs.length})</small></summary><div class="items">${subs.map(s=>`<span>${esc(cap(s))}</span>`).join('')}</div></details>`}).join('');
+document.getElementById('cats').innerHTML=ORD.map(k=>{const subs=Object.keys(S).filter(s=>S[s]===k).sort();const name=k==='N'?'Non negli elenchi (farmaci comuni)':CAT[k][0]+({B:' — casi di emolisi',C:' — classe a rischio',I:' — alto rischio',F:' — elenco AIFA',E:' — rivalutato'}[k]||'');return `<details class="k-${k}"><summary>${esc(name)} <small>(${subs.length})</small></summary><div class="items">${subs.map(s=>`<span>${esc(cap(s))}</span>`).join('')}</div></details>`}).join('');
 try{const v=localStorage.getItem('fav-q');if(v){q.value=v;run()}}catch(e){}
 if('serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js').catch(()=>{});
 }
