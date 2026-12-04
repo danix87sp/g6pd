@@ -1,4 +1,4 @@
-const CACHE = 'favismo-v1';
+const CACHE = 'favismo-v2';
 const CORE = ['/', '/index.html', '/manifest.webmanifest', '/apple-touch-icon.png', '/icon-192.png', '/icon-512.png'];
 
 self.addEventListener('install', e => {
